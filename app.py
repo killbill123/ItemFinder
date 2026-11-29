@@ -1786,6 +1786,16 @@ def _selftest(out_path: str) -> int:
         import safetensors.torch  # noqa: F401  (model file format)
         import openpyxl  # noqa: F401  (Excel reports)
         import compare, reports  # noqa: F401,E401
+        # iPhone HEIC photos must be readable in the packaged app
+        import tempfile
+        import pillow_heif
+
+        heic = os.path.join(tempfile.gettempdir(), "itemfinder_selftest.heic")
+        Image.new("RGB", (64, 48), "green").save(heic)
+        if ".heic" not in engine.IMAGE_EXTS or engine.load_image(heic).size != (64, 48):
+            raise RuntimeError("HEIC support missing")
+        os.remove(heic)
+        lines.append(f"HEIC ok (pillow_heif {pillow_heif.__version__})")
 
         lines.append(f"OK version={version.__version__} torch={torch.__version__} open_clip={open_clip.__version__}")
         code = 0
